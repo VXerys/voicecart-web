@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, memo } from 'react';
 import { Mic, VolumeX, Brain, BarChart, Zap, Share2 } from 'lucide-react';
 
 interface FeaturesProps {
@@ -11,14 +11,15 @@ const FeatureCard: React.FC<{
   description: string;
   index: number;
   isVisible: boolean;
-}> = ({ icon, title, description, index, isVisible }) => {
+}> = memo(({ icon, title, description, index, isVisible }) => {
   return (
     <div
-      className={`bg-gray-900/70 backdrop-blur-sm p-6 rounded-xl border border-gray-800 hover:border-purple-500/30 transition-all duration-700 hover:shadow-[0_0_15px_rgba(139,92,246,0.2)] group transform ${
-        isVisible ? 'translate-y-0 opacity-100' : 'translate-y-12 opacity-0'
+      className={`bg-gray-900/70 backdrop-blur-sm p-6 rounded-xl border border-gray-800 hover:border-purple-500/30 transition-all duration-500 hover:shadow-[0_0_15px_rgba(139,92,246,0.2)] group transform ${
+        isVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
       }`}
       style={{
-        transitionDelay: isVisible ? `${index * 150}ms` : '0ms',
+        transitionDelay: isVisible ? `${index * 100}ms` : '0ms',
+        willChange: 'transform, opacity',
       }}
     >
       <div className="p-3 bg-gradient-to-br from-purple-500/10 to-blue-500/10 rounded-lg w-fit mb-4 text-purple-400 group-hover:text-purple-300 transition-colors">
@@ -28,7 +29,7 @@ const FeatureCard: React.FC<{
       <p className="text-gray-400 leading-relaxed">{description}</p>
     </div>
   );
-};
+});
 
 const Features: React.FC<FeaturesProps> = ({ t }) => {
   const [isVisible, setIsVisible] = useState(false);
@@ -37,20 +38,29 @@ const Features: React.FC<FeaturesProps> = ({ t }) => {
   const tipsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    // Check intersection observer support
+    if (!('IntersectionObserver' in window)) {
+      setIsVisible(true);
+      setTipsVisible(true);
+      return;
+    }
+
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.target === sectionRef.current) {
-            setIsVisible(entry.isIntersecting);
+          if (entry.target === sectionRef.current && entry.isIntersecting) {
+            setIsVisible(true);
+            observer.unobserve(entry.target); // Unobserve once visible
           }
-          if (entry.target === tipsRef.current) {
-            setTipsVisible(entry.isIntersecting);
+          if (entry.target === tipsRef.current && entry.isIntersecting) {
+            setTipsVisible(true);
+            observer.unobserve(entry.target); // Unobserve once visible
           }
         });
       },
       {
-        threshold: 0.2,
-        rootMargin: '-50px 0px',
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px',
       }
     );
 
@@ -62,12 +72,7 @@ const Features: React.FC<FeaturesProps> = ({ t }) => {
     }
 
     return () => {
-      if (sectionRef.current) {
-        observer.unobserve(sectionRef.current);
-      }
-      if (tipsRef.current) {
-        observer.unobserve(tipsRef.current);
-      }
+      observer.disconnect();
     };
   }, []);
 
@@ -109,15 +114,19 @@ const Features: React.FC<FeaturesProps> = ({ t }) => {
       ref={sectionRef}
       id="features"
       className="py-20 bg-gradient-to-b from-gray-900 via-gray-950 to-gray-900 relative overflow-hidden"
+      style={{ contentVisibility: 'auto' }}
     >
       {/* Decorative elements */}
       <div className="absolute top-0 left-0 w-full h-20 bg-gradient-to-b from-gray-900 to-transparent"></div>
-      <div className="absolute -top-10 left-1/3 w-64 h-64 bg-blue-600/10 rounded-full filter blur-3xl"></div>
+      <div
+        className="absolute -top-10 left-1/3 w-64 h-64 bg-blue-600/10 rounded-full filter blur-3xl"
+        style={{ willChange: 'opacity' }}
+      ></div>
 
       <div className="container mx-auto px-4 md:px-6">
         {/* Header dengan animasi */}
         <div
-          className={`text-center max-w-3xl mx-auto mb-16 transform transition-all duration-700 ${
+          className={`text-center max-w-3xl mx-auto mb-16 transform transition-all duration-500 ${
             isVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
           }`}
         >
@@ -146,13 +155,13 @@ const Features: React.FC<FeaturesProps> = ({ t }) => {
         {/* Voice Input Tips section dengan animasi terpisah */}
         <div
           ref={tipsRef}
-          className={`mt-16 p-6 md:p-8 bg-gray-900/70 backdrop-blur-sm rounded-xl border border-gray-800 hover:border-purple-500/30 transition-all duration-700 hover:shadow-[0_0_15px_rgba(139,92,246,0.2)] max-w-3xl mx-auto transform ${
+          className={`mt-16 p-6 md:p-8 bg-gray-900/70 backdrop-blur-sm rounded-xl border border-gray-800 hover:border-purple-500/30 transition-all duration-500 hover:shadow-[0_0_15px_rgba(139,92,246,0.2)] max-w-3xl mx-auto transform ${
             tipsVisible
               ? 'translate-y-0 opacity-100 scale-100'
               : 'translate-y-8 opacity-0 scale-95'
           }`}
           style={{
-            transitionDelay: tipsVisible ? '300ms' : '0ms',
+            transitionDelay: tipsVisible ? '200ms' : '0ms',
           }}
         >
           <h3 className="text-2xl font-semibold text-white mb-4">
@@ -162,14 +171,14 @@ const Features: React.FC<FeaturesProps> = ({ t }) => {
             {t.voiceInputTips.tips.map((tip: string, index: number) => (
               <li
                 key={index}
-                className={`flex items-start transform transition-all duration-500 ${
+                className={`flex items-start transform transition-all duration-300 ${
                   tipsVisible
                     ? 'translate-x-0 opacity-100'
                     : '-translate-x-6 opacity-0'
                 }`}
                 style={{
                   transitionDelay: tipsVisible
-                    ? `${500 + index * 100}ms`
+                    ? `${300 + index * 50}ms`
                     : '0ms',
                 }}
               >
@@ -197,4 +206,4 @@ const Features: React.FC<FeaturesProps> = ({ t }) => {
   );
 };
 
-export default Features;
+export default memo(Features);

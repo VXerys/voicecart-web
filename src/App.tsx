@@ -1,13 +1,16 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Toaster } from 'sonner';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
-import Features from './components/Features';
-import Background from './components/Background';
-import Demo from './components/Demo';
-import Footer from './components/Footer';
+import LoadingFallback from './components/LoadingFallback';
 import { useLanguage } from './hooks/useLanguage';
 import { translations } from './constants/translations';
+
+// Lazy load components that are not immediately visible
+const Features = lazy(() => import('./components/Features'));
+const Background = lazy(() => import('./components/Background'));
+const Demo = lazy(() => import('./components/Demo'));
+const Footer = lazy(() => import('./components/Footer'));
 
 function App() {
   const { currentLang, toggleLanguage } = useLanguage();
@@ -18,10 +21,22 @@ function App() {
       <Toaster position="top-right" theme="dark" />
       <Navbar currentLang={currentLang} onToggleLanguage={toggleLanguage} t={t} />
       <Hero t={t} />
-      <Features t={t} />
-      <Background t={t} />
-      <Demo t={t} />
-      <Footer t={t} />
+
+      <Suspense fallback={<LoadingFallback />}>
+        <Features t={t} />
+      </Suspense>
+
+      <Suspense fallback={<LoadingFallback />}>
+        <Background t={t} />
+      </Suspense>
+
+      <Suspense fallback={<LoadingFallback />}>
+        <Demo t={t} />
+      </Suspense>
+
+      <Suspense fallback={<LoadingFallback />}>
+        <Footer />
+      </Suspense>
     </div>
   );
 }

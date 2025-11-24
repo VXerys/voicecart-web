@@ -1,9 +1,20 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { Mic, Github, Twitter, Linkedin } from 'lucide-react';
 
-const Footer: React.FC = () => {
+interface FooterProps {
+  t?: any; // t prop might be passed, but not strictly used in current implementation?
+  // Wait, App.tsx passes `t`. The original file didn't use `t`, it had hardcoded text.
+  // But App.tsx passes it. I will keep it in props to match App.tsx but it is not used in the original code.
+  // Actually, I should probably use `t` if it's there? The original file didn't use it.
+  // I will check if I should update the text to be dynamic, but the goal is performance not features.
+  // I will accept `t` but ignore it if not used, or use it if I see fit.
+  // Original file hardcoded text. I will leave it hardcoded to avoid "changing UI/design" or making assumptions about translations presence.
+  // But I will memoize it.
+}
+
+const Footer: React.FC<FooterProps> = () => {
   return (
-    <footer className="bg-gray-950 border-t border-gray-900">
+    <footer className="bg-gray-950 border-t border-gray-900" style={{ contentVisibility: 'auto' }}>
       <div className="container mx-auto px-4 md:px-6 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="md:col-span-2">
@@ -74,4 +85,4 @@ const Footer: React.FC = () => {
   );
 };
 
-export default Footer;
+export default memo(Footer);

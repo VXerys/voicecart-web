@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, memo } from 'react';
 import { ArrowRight } from 'lucide-react';
 import type { Language } from '../constants/translations';
 import mainLogo from '/public/images/person-rocket-1.svg';
@@ -17,35 +17,47 @@ const Hero: React.FC<HeroProps> = ({ t }) => {
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
+    // Reduce delay for perceived performance
     const timer = setTimeout(() => {
       setIsLoaded(true);
-    }, 100);
+    }, 50);
 
     return () => clearTimeout(timer);
   }, []);
 
+  const handleScrollToDemo = () => {
+    document.getElementById('demo')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const handleScrollToFeatures = () => {
+    document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
     <section className="min-h-screen flex items-center pt-16 pb-8 bg-gradient-to-b from-gray-950 to-gray-900 overflow-hidden relative">
+      {/* Background blobs - optimized with simple opacity for mobile could happen via media query, keeping simplified here */}
       <div
-        className={`absolute top-1/4 -left-20 w-64 h-64 bg-purple-600/20 rounded-full filter blur-3xl transition-all duration-1500 ease-out ${
+        className={`absolute top-1/4 -left-20 w-64 h-64 bg-purple-600/20 rounded-full filter blur-3xl transition-all duration-1000 ease-out ${
           isLoaded
             ? 'opacity-100 scale-100 translate-x-0'
             : 'opacity-0 scale-50 -translate-x-20'
         }`}
+        style={{ willChange: 'transform, opacity' }}
       ></div>
       <div
-        className={`absolute bottom-1/4 -right-20 w-80 h-80 bg-blue-600/10 rounded-full filter blur-3xl transition-all duration-1500 ease-out delay-200 ${
+        className={`absolute bottom-1/4 -right-20 w-80 h-80 bg-blue-600/10 rounded-full filter blur-3xl transition-all duration-1000 ease-out delay-200 ${
           isLoaded
             ? 'opacity-100 scale-100 translate-x-0'
             : 'opacity-0 scale-50 translate-x-20'
         }`}
+        style={{ willChange: 'transform, opacity' }}
       ></div>
 
       <div className="container mx-auto px-4 md:px-6">
         <div className="flex flex-col lg:flex-row items-center gap-12">
           <div className="flex-1 text-center lg:text-left max-w-2xl mx-auto lg:mx-0 z-10">
             <h1
-              className={`text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight transform transition-all duration-1000 ease-out ${
+              className={`text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight transform transition-all duration-700 ease-out ${
                 isLoaded
                   ? 'translate-y-0 opacity-100'
                   : 'translate-y-12 opacity-0'
@@ -56,7 +68,7 @@ const Hero: React.FC<HeroProps> = ({ t }) => {
                 colors={['#60a5fa', '#a855f7', '#06b6d4', '#8b5cf6']}
                 animationSpeed={4}
                 showBorder={false}
-                className={`inline-block transform transition-all duration-1200 ease-out delay-300 ${
+                className={`inline-block transform transition-all duration-1000 ease-out delay-100 ${
                   isLoaded
                     ? 'translate-y-0 opacity-100 scale-100'
                     : 'translate-y-8 opacity-0 scale-90'
@@ -68,7 +80,7 @@ const Hero: React.FC<HeroProps> = ({ t }) => {
             </h1>
 
             <p
-              className={`text-gray-300 text-lg md:text-xl mb-8 leading-relaxed transform transition-all duration-1000 ease-out delay-500 ${
+              className={`text-gray-300 text-lg md:text-xl mb-8 leading-relaxed transform transition-all duration-700 ease-out delay-200 ${
                 isLoaded
                   ? 'translate-y-0 opacity-100'
                   : 'translate-y-10 opacity-0'
@@ -78,41 +90,33 @@ const Hero: React.FC<HeroProps> = ({ t }) => {
             </p>
 
             <div
-              className={`flex flex-col sm:flex-row gap-4 justify-center lg:justify-start transform transition-all duration-1000 ease-out delay-700 ${
+              className={`flex flex-col sm:flex-row gap-4 justify-center lg:justify-start transform transition-all duration-700 ease-out delay-300 ${
                 isLoaded
                   ? 'translate-y-0 opacity-100'
                   : 'translate-y-8 opacity-0'
               }`}
             >
               <button
-                onClick={() =>
-                  document
-                    .getElementById('demo')
-                    ?.scrollIntoView({ behavior: 'smooth' })
-                }
-                className={`px-8 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white font-medium rounded-full flex items-center justify-center hover:shadow-[0_0_25px_rgba(139,92,246,0.6)] transition-all duration-500 group hover:scale-105 active:scale-95 transform ${
+                onClick={handleScrollToDemo}
+                className={`px-8 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white font-medium rounded-full flex items-center justify-center hover:shadow-[0_0_25px_rgba(139,92,246,0.6)] transition-all duration-300 group hover:scale-105 active:scale-95 transform ${
                   isLoaded
                     ? 'translate-x-0 opacity-100'
                     : '-translate-x-6 opacity-0'
                 }`}
-                style={{ transitionDelay: isLoaded ? '800ms' : '0ms' }}
+                style={{ transitionDelay: isLoaded ? '400ms' : '0ms' }}
               >
                 {t.tryDemo}
                 <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-2 transition-transform duration-300" />
               </button>
 
               <button
-                onClick={() =>
-                  document
-                    .getElementById('features')
-                    ?.scrollIntoView({ behavior: 'smooth' })
-                }
-                className={`px-8 py-3 bg-transparent text-white border border-gray-700 rounded-full hover:border-purple-400 hover:bg-purple-400/5 transition-all duration-500 hover:scale-105 active:scale-95 hover:shadow-[0_0_15px_rgba(139,92,246,0.3)] transform ${
+                onClick={handleScrollToFeatures}
+                className={`px-8 py-3 bg-transparent text-white border border-gray-700 rounded-full hover:border-purple-400 hover:bg-purple-400/5 transition-all duration-300 hover:scale-105 active:scale-95 hover:shadow-[0_0_15px_rgba(139,92,246,0.3)] transform ${
                   isLoaded
                     ? 'translate-x-0 opacity-100'
                     : 'translate-x-6 opacity-0'
                 }`}
-                style={{ transitionDelay: isLoaded ? '900ms' : '0ms' }}
+                style={{ transitionDelay: isLoaded ? '500ms' : '0ms' }}
               >
                 {t.learnMore}
               </button>
@@ -120,7 +124,7 @@ const Hero: React.FC<HeroProps> = ({ t }) => {
           </div>
 
           <div
-            className={`flex-1 relative z-10 max-w-[400px] mx-auto lg:mx-0 transform transition-all duration-1200 ease-out delay-1000 ${
+            className={`flex-1 relative z-10 max-w-[400px] mx-auto lg:mx-0 transform transition-all duration-1000 ease-out delay-300 ${
               isLoaded
                 ? 'translate-y-0 opacity-100 scale-100'
                 : 'translate-y-12 opacity-0 scale-90'
@@ -148,18 +152,19 @@ const Hero: React.FC<HeroProps> = ({ t }) => {
               <div className="absolute inset-0 bg-gradient-to-br from-blue-500/15 via-purple-500/10 to-cyan-500/15 rounded-2xl blur-2xl opacity-0 group-hover:opacity-80 transition-all duration-1000 -z-10 scale-110 smooth-glow"></div>
             </div>
 
+            {/* Decorative orbits - simplified/hidden on mobile via CSS media queries if needed, but keeping logic simple here */}
             <div
-              className={`absolute -top-6 -right-6 w-8 h-8 bg-gradient-to-r from-cyan-400 to-blue-500 rounded-full transition-all duration-1500 delay-1200 smooth-orbit-1 ${
+              className={`absolute -top-6 -right-6 w-8 h-8 bg-gradient-to-r from-cyan-400 to-blue-500 rounded-full transition-all duration-1000 delay-500 smooth-orbit-1 ${
                 isLoaded ? 'opacity-60' : 'opacity-0'
               }`}
             ></div>
             <div
-              className={`absolute -bottom-8 -left-8 w-6 h-6 bg-gradient-to-r from-purple-400 to-pink-500 rounded-full transition-all duration-1500 delay-1400 smooth-orbit-2 ${
+              className={`absolute -bottom-8 -left-8 w-6 h-6 bg-gradient-to-r from-purple-400 to-pink-500 rounded-full transition-all duration-1000 delay-700 smooth-orbit-2 ${
                 isLoaded ? 'opacity-45' : 'opacity-0'
               }`}
             ></div>
             <div
-              className={`absolute top-1/3 -left-10 w-4 h-4 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full transition-all duration-1500 delay-1600 smooth-orbit-3 ${
+              className={`absolute top-1/3 -left-10 w-4 h-4 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full transition-all duration-1000 delay-900 smooth-orbit-3 ${
                 isLoaded ? 'opacity-35' : 'opacity-0'
               }`}
             ></div>
@@ -180,33 +185,52 @@ const Hero: React.FC<HeroProps> = ({ t }) => {
           backface-visibility: hidden;
           transform: translateZ(0);
         }
-        
-        .svg-smooth-float {
-          animation: smoothFloat 8s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
-          transform-origin: center center;
+
+        /* Desktop animations */
+        @media (min-width: 769px) {
+          .svg-smooth-float {
+            animation: smoothFloat 8s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
+            transform-origin: center center;
+          }
+
+          .svg-gentle-rotate {
+            animation: gentleRotate 16s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+            transform-style: preserve-3d;
+          }
+
+          .smooth-orbit-1 {
+            animation: smoothOrbit1 12s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
+          }
+
+          .smooth-orbit-2 {
+            animation: smoothOrbit2 10s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+          }
+
+          .smooth-orbit-3 {
+            animation: smoothOrbit3 14s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
+          }
         }
-        
-        .svg-gentle-rotate {
-          animation: gentleRotate 16s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-          transform-style: preserve-3d;
+
+        /* Mobile optimizations - simpler or disabled animations */
+        @media (max-width: 768px) {
+           .svg-smooth-float {
+            /* Simpler float for mobile */
+            animation: smoothFloatMobile 4s ease-in-out infinite;
+          }
+           /* Disable 3D rotation on mobile to save GPU */
+          .svg-gentle-rotate {
+            transform: none !important;
+          }
+          /* Disable orbits on mobile */
+          .smooth-orbit-1, .smooth-orbit-2, .smooth-orbit-3 {
+            display: none;
+          }
         }
         
         .smooth-glow {
           animation: smoothGlowPulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite alternate;
         }
-        
-        .smooth-orbit-1 {
-          animation: smoothOrbit1 12s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
-        }
-        
-        .smooth-orbit-2 {
-          animation: smoothOrbit2 10s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-        }
-        
-        .smooth-orbit-3 {
-          animation: smoothOrbit3 14s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
-        }
-        
+
         @keyframes smoothFloat {
           0%, 100% {
             transform: translateY(0px) translateX(0px) scale(1);
@@ -220,6 +244,11 @@ const Hero: React.FC<HeroProps> = ({ t }) => {
           75% {
             transform: translateY(-8px) translateX(-3px) scale(1.01);
           }
+        }
+
+        @keyframes smoothFloatMobile {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-10px); }
         }
         
         @keyframes gentleRotate {
@@ -252,20 +281,6 @@ const Hero: React.FC<HeroProps> = ({ t }) => {
           100% {
             opacity: 0.2;
             transform: scale(125%) rotate(0deg);
-          }
-        }
-        
-        @keyframes smoothShimmer {
-          0% {
-            transform: translateX(-100%) skewX(-15deg);
-            opacity: 0;
-          }
-          50% {
-            opacity: 1;
-          }
-          100% {
-            transform: translateX(100%) skewX(-15deg);
-            opacity: 0;
           }
         }
         
@@ -351,4 +366,4 @@ const Hero: React.FC<HeroProps> = ({ t }) => {
   );
 };
 
-export default Hero;
+export default memo(Hero);

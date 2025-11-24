@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, memo, useMemo } from 'react';
 import { Menu, X, Mic } from 'lucide-react';
 import LanguageToggle from './LanguageToggle';
 import GooeyNav from './SettingNav';
 import type { Language } from '../constants/translations';
+import { throttle } from '../utils/throttle';
 
 interface NavbarProps {
   currentLang: Language;
@@ -19,24 +20,24 @@ const Navbar: React.FC<NavbarProps> = ({
   const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
+    const handleScroll = throttle(() => {
       if (window.scrollY > 50) {
         setIsScrolled(true);
       } else {
         setIsScrolled(false);
       }
-    };
+    }, 100);
 
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   // Navigation items for GooeyNav
-  const navItems = [
+  const navItems = useMemo(() => [
     { label: t.features, href: '#features' },
     { label: t.ourWhy, href: '#why' },
     { label: t.demo, href: '#demo' },
-  ];
+  ], [t.features, t.ourWhy, t.demo]);
 
   const handleNavClick = (href: string) => {
     const element = document.querySelector(href);
@@ -137,4 +138,4 @@ const Navbar: React.FC<NavbarProps> = ({
   );
 };
 
-export default Navbar;
+export default memo(Navbar);

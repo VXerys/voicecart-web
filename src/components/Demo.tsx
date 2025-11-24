@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, memo } from 'react';
 import {
   Mic,
   MicOff,
@@ -29,13 +29,20 @@ const Demo: React.FC = () => {
 
   // Intersection Observer for scroll animation
   useEffect(() => {
+    // Basic support check
+    if (!('IntersectionObserver' in window)) {
+      setIsVisible(true);
+      return;
+    }
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting && !isVisible) {
           setIsVisible(true);
+          observer.disconnect(); // Stop observing once visible to save resources
         }
       },
-      { threshold: 0.2, rootMargin: '-50px' }
+      { threshold: 0.1, rootMargin: '0px 0px -50px 0px' }
     );
 
     if (sectionRef.current) {
@@ -129,24 +136,24 @@ const Demo: React.FC = () => {
     <section
       ref={sectionRef}
       id="demo"
-      className={`min-h-screen py-12 bg-gradient-to-b from-gray-900 via-indigo-950 to-black relative overflow-hidden transition-all duration-1000 will-change-transform ${
+      className={`min-h-screen py-12 bg-gradient-to-b from-gray-900 via-indigo-950 to-black relative overflow-hidden transition-all duration-700 ease-out will-change-transform ${
         isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
       }`}
       style={{ 
-        contain: 'layout style paint',
+        contentVisibility: 'auto',
         transform: 'translateZ(0)',
         backfaceVisibility: 'hidden'
       }}
     >
       <OptimizedBackgroundDecorations />
 
-      <div className={`container mx-auto px-4 md:px-6 max-w-6xl relative z-10 transition-all duration-700 delay-300 will-change-transform ${
+      <div className={`container mx-auto px-4 md:px-6 max-w-6xl relative z-10 transition-all duration-700 delay-200 will-change-transform ${
         isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
       }`}>
         <Header isVisible={isVisible} />
 
         <div className="max-w-5xl mx-auto">
-          <div className={`bg-gray-900/40 rounded-2xl border border-gray-700/50 overflow-hidden shadow-[0_0_50px_rgba(139,92,246,0.1)] transition-all duration-700 delay-500 will-change-transform ${
+          <div className={`bg-gray-900/40 rounded-2xl border border-gray-700/50 overflow-hidden shadow-[0_0_50px_rgba(139,92,246,0.1)] transition-all duration-700 delay-300 will-change-transform ${
             isVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
           }`}
           style={{ 
@@ -189,8 +196,8 @@ const Demo: React.FC = () => {
 };
 
 // Optimized background - reduced blur and animation intensity
-const OptimizedBackgroundDecorations: React.FC = () => (
-  <div style={{ contain: 'strict', transform: 'translateZ(0)' }}>
+const OptimizedBackgroundDecorations: React.FC = memo(() => (
+  <div style={{ contain: 'strict', transform: 'translateZ(0)', pointerEvents: 'none' }}>
     <div className="absolute top-0 left-0 w-full h-20 bg-gradient-to-b from-gray-900/50 to-transparent will-change-transform"></div>
     
     {/* Optimized floating elements - reduced blur and simplified animation */}
@@ -200,7 +207,7 @@ const OptimizedBackgroundDecorations: React.FC = () => (
         filter: 'blur(48px)',
         animationDuration: '4s',
         transform: 'translateZ(0)',
-        will: 'opacity'
+        willChange: 'opacity'
       }}
     ></div>
     <div 
@@ -210,7 +217,7 @@ const OptimizedBackgroundDecorations: React.FC = () => (
         animationDuration: '4s',
         animationDelay: '1s',
         transform: 'translateZ(0)',
-        will: 'opacity'
+        willChange: 'opacity'
       }}
     ></div>
     <div 
@@ -220,7 +227,7 @@ const OptimizedBackgroundDecorations: React.FC = () => (
         animationDuration: '4s',
         animationDelay: '2s',
         transform: 'translate(-50%, -50%) translateZ(0)',
-        will: 'opacity'
+        willChange: 'opacity'
       }}
     ></div>
     
@@ -230,10 +237,10 @@ const OptimizedBackgroundDecorations: React.FC = () => (
       style={{ transform: 'translateZ(0)' }}
     ></div>
   </div>
-);
+));
 
-const Header: React.FC<{ isVisible: boolean }> = ({ isVisible }) => (
-  <div className={`text-center max-w-3xl mx-auto mb-12 transition-all duration-700 delay-200 will-change-transform ${
+const Header: React.FC<{ isVisible: boolean }> = memo(({ isVisible }) => (
+  <div className={`text-center max-w-3xl mx-auto mb-12 transition-all duration-700 delay-100 will-change-transform ${
     isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
   }`}>
     <h2 className="text-4xl md:text-5xl font-bold text-white mb-6 bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
@@ -244,16 +251,16 @@ const Header: React.FC<{ isVisible: boolean }> = ({ isVisible }) => (
       VoiceCart. Cukup sebutkan nama produk dan harganya!
     </p>
   </div>
-);
+));
 
 const StatusMessageDisplay: React.FC<{
   statusMessage: StatusMessage | null;
-}> = ({ statusMessage }) => {
+}> = memo(({ statusMessage }) => {
   if (!statusMessage) return null;
 
   return (
     <div
-      className={`mx-6 mt-6 p-4 rounded-xl flex items-start border transition-all duration-500 ${
+      className={`mx-6 mt-6 p-4 rounded-xl flex items-start border transition-all duration-300 ${
         statusMessage.type === 'error'
           ? 'bg-red-900/20 border-red-700/30 text-red-300 animate-pulse'
           : statusMessage.type === 'success'
@@ -266,7 +273,7 @@ const StatusMessageDisplay: React.FC<{
       <span className="text-sm font-medium">{statusMessage.text}</span>
     </div>
   );
-};
+});
 
 interface InputSectionProps {
   inputMode: 'voice' | 'manual';
@@ -281,7 +288,7 @@ interface InputSectionProps {
   onManualAdd: () => void;
 }
 
-const InputSection: React.FC<InputSectionProps> = ({
+const InputSection: React.FC<InputSectionProps> = memo(({
   inputMode,
   onInputModeChange,
   isListening,
@@ -315,12 +322,12 @@ const InputSection: React.FC<InputSectionProps> = ({
       />
     )}
   </div>
-);
+));
 
 const InputModeToggle: React.FC<{
   inputMode: 'voice' | 'manual';
   onInputModeChange: (mode: 'voice' | 'manual') => void;
-}> = ({ inputMode, onInputModeChange }) => (
+}> = memo(({ inputMode, onInputModeChange }) => (
   <div className="flex space-x-2">
     <button
       className={`flex-1 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-300 ${
@@ -345,13 +352,13 @@ const InputModeToggle: React.FC<{
       ✏️ Manual Input
     </button>
   </div>
-);
+));
 
 const VoiceInputInterface: React.FC<{
   isListening: boolean;
   isSupported: boolean;
   onToggleVoice: () => void;
-}> = ({ isListening, isSupported, onToggleVoice }) => (
+}> = memo(({ isListening, isSupported, onToggleVoice }) => (
   <div 
     className="bg-gray-800/30 rounded-xl p-8 text-center border border-gray-700/30"
     style={{ 
@@ -403,7 +410,7 @@ const VoiceInputInterface: React.FC<{
       </ul>
     </div>
   </div>
-);
+));
 
 const ManualInputInterface: React.FC<{
   manualName: string;
@@ -411,7 +418,7 @@ const ManualInputInterface: React.FC<{
   onManualNameChange: (value: string) => void;
   onManualPriceChange: (value: string) => void;
   onManualAdd: () => void;
-}> = ({
+}> = memo(({
   manualName,
   manualPrice,
   onManualNameChange,
@@ -468,7 +475,7 @@ const ManualInputInterface: React.FC<{
       </button>
     </div>
   </div>
-);
+));
 
 interface ShoppingCartSectionProps {
   items: Item[];
@@ -478,7 +485,7 @@ interface ShoppingCartSectionProps {
   onClearCart: () => void;
 }
 
-const ShoppingCartSection: React.FC<ShoppingCartSectionProps> = ({
+const ShoppingCartSection: React.FC<ShoppingCartSectionProps> = memo(({
   items,
   itemCount,
   totalPrice,
@@ -496,13 +503,13 @@ const ShoppingCartSection: React.FC<ShoppingCartSectionProps> = ({
       <CartSummary totalPrice={totalPrice} itemCount={itemCount} />
     )}
   </div>
-);
+));
 
 const CartHeader: React.FC<{
   itemCount: number;
   onClearCart: () => void;
   itemsLength: number;
-}> = ({ itemCount, onClearCart, itemsLength }) => (
+}> = memo(({ itemCount, onClearCart, itemsLength }) => (
   <div className="flex items-center justify-between">
     <div className="flex items-center space-x-3">
       <ShoppingCart className="h-6 w-6 text-purple-400" />
@@ -522,12 +529,12 @@ const CartHeader: React.FC<{
       </button>
     )}
   </div>
-);
+));
 
 const CartItemsList: React.FC<{
   items: Item[];
   onDeleteItem: (id: number) => void;
-}> = ({ items, onDeleteItem }) => (
+}> = memo(({ items, onDeleteItem }) => (
   <div 
     className="bg-gray-800/20 rounded-xl border border-gray-700/30 max-h-96 overflow-y-auto"
     style={{ 
@@ -551,9 +558,9 @@ const CartItemsList: React.FC<{
       </div>
     )}
   </div>
-);
+));
 
-const EmptyCart: React.FC = () => (
+const EmptyCart: React.FC = memo(() => (
   <div className="p-8 text-center">
     <ShoppingCart className="h-12 w-12 text-gray-600 mx-auto mb-3 animate-pulse" />
     <p className="text-gray-400">Keranjang masih kosong</p>
@@ -561,13 +568,13 @@ const EmptyCart: React.FC = () => (
       Tambahkan produk dengan voice atau manual input
     </p>
   </div>
-);
+));
 
 const CartItem: React.FC<{
   item: Item;
   index: number;
   onDeleteItem: (id: number) => void;
-}> = ({ item, index, onDeleteItem }) => (
+}> = memo(({ item, index, onDeleteItem }) => (
   <div 
     className="p-4 flex items-center justify-between hover:bg-gray-700/20 transition-all duration-300"
     style={{ transform: 'translateZ(0)' }}
@@ -595,12 +602,12 @@ const CartItem: React.FC<{
       <Trash2 className="h-4 w-4" />
     </button>
   </div>
-);
+));
 
 const CartSummary: React.FC<{
   totalPrice: number;
   itemCount: number;
-}> = ({ totalPrice, itemCount }) => (
+}> = memo(({ totalPrice, itemCount }) => (
   <div 
     className="bg-gradient-to-r from-purple-900/30 to-blue-900/30 rounded-xl p-6 border border-purple-500/20 shadow-lg"
     style={{ 
@@ -620,10 +627,10 @@ const CartSummary: React.FC<{
       <span>Siap untuk checkout</span>
     </div>
   </div>
-);
+));
 
-const InstructionsFooter: React.FC<{ isVisible: boolean }> = ({ isVisible }) => (
-  <div className={`max-w-4xl mx-auto mt-12 text-center transition-all duration-700 delay-700 will-change-transform ${
+const InstructionsFooter: React.FC<{ isVisible: boolean }> = memo(({ isVisible }) => (
+  <div className={`max-w-4xl mx-auto mt-12 text-center transition-all duration-700 delay-500 will-change-transform ${
     isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
   }`}>
     <div 
@@ -658,6 +665,6 @@ const InstructionsFooter: React.FC<{ isVisible: boolean }> = ({ isVisible }) => 
       </div>
     </div>
   </div>
-);
+));
 
-export default Demo;
+export default memo(Demo);
