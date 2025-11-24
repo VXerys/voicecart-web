@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 
 interface GradientTextProps {
   children: React.ReactNode;
@@ -11,55 +11,40 @@ interface GradientTextProps {
 const GradientText: React.FC<GradientTextProps> = ({
   children,
   colors,
-  animationSpeed = 2,
+  animationSpeed = 4,
   showBorder = false,
   className = '',
 }) => {
-  const [animationId] = useState(
-    () => `gradientAnim${Math.random().toString(36).substr(2, 9)}`
-  );
   const gradientColors = colors.join(', ');
-
-  useEffect(() => {
-    // Inject keyframes into document head
-    const styleSheet = document.createElement('style');
-    styleSheet.textContent = `
-      @keyframes ${animationId} {
-        0% { background-position: 0% 50%; }
-        50% { background-position: 100% 50%; }
-        100% { background-position: 0% 50%; }
-      }
-    `;
-    document.head.appendChild(styleSheet);
-
-    return () => {
-      if (document.head.contains(styleSheet)) {
-        document.head.removeChild(styleSheet);
-      }
-    };
-  }, [animationId]);
 
   return (
     <span
-      className={className}
+      className={`inline-block ${className}`}
       style={{
-        background: `linear-gradient(45deg, ${gradientColors})`,
+        backgroundImage: `linear-gradient(45deg, ${gradientColors})`,
         backgroundSize: '400% 400%',
         WebkitBackgroundClip: 'text',
         backgroundClip: 'text',
         WebkitTextFillColor: 'transparent',
         color: 'transparent',
-        animation: `${animationId} ${animationSpeed}s ease-in-out infinite`,
-        display: 'inline-block',
+        animation: `gradientAnimation ${animationSpeed}s ease-in-out infinite`,
         border: showBorder ? '1px solid transparent' : 'none',
+        // Performance optimizations
         willChange: 'background-position',
         transform: 'translateZ(0)',
         backfaceVisibility: 'hidden',
       }}
     >
+      <style>{`
+        @keyframes gradientAnimation {
+          0% { background-position: 0% 50%; }
+          50% { background-position: 100% 50%; }
+          100% { background-position: 0% 50%; }
+        }
+      `}</style>
       {children}
     </span>
   );
 };
 
-export default GradientText;
+export default React.memo(GradientText);

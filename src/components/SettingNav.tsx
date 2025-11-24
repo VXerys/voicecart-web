@@ -32,6 +32,22 @@ const GooeyNav: React.FC<GooeyNavProps> = ({
   const navRef = useRef<HTMLUListElement>(null);
   const backgroundRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState<number>(initialActiveIndex);
+  // Detect if we are on a mobile device (or reduced motion preference) to disable heavy particles
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    // Check if screen width is less than 768px (standard mobile breakpoint)
+    // Or if user prefers reduced motion
+    const checkMobile = () => {
+      const isSmallScreen = window.matchMedia('(max-width: 768px)').matches;
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      setIsMobile(isSmallScreen || prefersReducedMotion);
+    };
+
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   const noise = (n = 1) => n / 2 - Math.random() * n;
 
@@ -63,6 +79,9 @@ const GooeyNav: React.FC<GooeyNavProps> = ({
   };
 
   const makeParticles = (element: HTMLElement) => {
+    // Skip particle generation on mobile/reduced motion
+    if (isMobile) return;
+
     const d: [number, number] = particleDistances;
     const r = particleR;
     const bubbleTime = animationTime * 2 + timeVariance;
@@ -148,7 +167,7 @@ const GooeyNav: React.FC<GooeyNavProps> = ({
     // Update background position immediately
     updateActiveBackground(element);
 
-    // Create particles
+    // Create particles (will be skipped if isMobile is true)
     makeParticles(element);
 
     if (onItemClick) {
